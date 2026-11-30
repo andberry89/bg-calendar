@@ -8,6 +8,19 @@
 
 ## Planned (Not Started)
 
+- [ ] CAL-034 Keep open calendars in sync when events change
+  - type: feature
+  - notes:
+    - Update calendars for all users who currently have the calendar open when an event is added, modified, or deleted
+- [ ] CAL-035 Fix rendering for long events
+  - type: bug
+  - notes:
+    - Correct the shape and appearance of events that span a long period
+- [ ] CAL-036 Improve overlapping event tracks
+  - type: improvement
+  - notes:
+    - Address track assignment and display for overlapping events
+
 ---
 
 ## Icebox (Future Ideas)
