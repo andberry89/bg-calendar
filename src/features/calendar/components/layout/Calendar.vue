@@ -28,7 +28,7 @@
 
 <script setup lang="ts">
 /* global __APP_VERSION__ */
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { storeToRefs } from 'pinia';
 import CalendarHeader from '@/features/calendar/components/layout/CalendarHeader.vue';
 import CalendarBody from '@/features/calendar/components/layout/CalendarBody.vue';
@@ -87,7 +87,7 @@ function updateFilters(newFilters: EventFilters): void {
 }
 
 async function refreshCalendarData(): Promise<void> {
-  await Promise.all([eventsStore.fetchEvents(), staffStore.fetchStaff()]);
+  await Promise.all([eventsStore.subscribeToEvents(), staffStore.fetchStaff()]);
 }
 
 async function updateEvents(
@@ -129,6 +129,10 @@ onMounted(async (): Promise<void> => {
   } finally {
     isLoading.value = false;
   }
+});
+
+onUnmounted(() => {
+  eventsStore.stopEventsSubscription();
 });
 </script>
 
