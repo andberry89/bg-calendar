@@ -1,4 +1,4 @@
-import { getDocs } from 'firebase/firestore';
+import { getDocs, onSnapshot, type Unsubscribe } from 'firebase/firestore';
 import { getEventsCollection, getStaffCollection } from '@/services';
 import type { CalendarEvent, CalendarEventDocument, Staff, StaffDocument } from '@/types/calendar';
 
@@ -20,6 +20,17 @@ export const fetchEvents = async (): Promise<CalendarEvent[]> => {
   const snapshot = await getDocs(getEventsCollection());
 
   return snapshot.docs.map((doc) => mapEvent(doc.id, doc.data()));
+};
+
+export const subscribeToEvents = (
+  onEvents: (events: CalendarEvent[]) => void,
+  onError: (error: Error) => void
+): Unsubscribe => {
+  return onSnapshot(
+    getEventsCollection(),
+    (snapshot) => onEvents(snapshot.docs.map((doc) => mapEvent(doc.id, doc.data()))),
+    onError
+  );
 };
 
 export const fetchStaff = async (): Promise<Staff[]> => {
