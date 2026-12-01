@@ -1,6 +1,10 @@
 import { defineStore } from 'pinia';
 import { fetchStaff as fetchStaffData } from '@/features/calendar/services/calendar-data';
-import { addStaff as addStaffMutation, deleteStaff as deleteStaffMutation } from '@/services';
+import {
+  addStaff as addStaffMutation,
+  deleteStaff as deleteStaffMutation,
+  saveStaffBirthday
+} from '@/services';
 import { getPersonColorKeyByIndex, type PersonColorKey } from '@/features/calendar/utils';
 import type { MutationResult, NewStaffInput, Staff } from '@/types/calendar';
 
@@ -38,6 +42,11 @@ export const useStaffStore = defineStore('staff', {
       }
 
       return result;
+    },
+
+    async updateBirthday(id: string, birthday: string): Promise<void> {
+      await saveStaffBirthday(id, birthday);
+      await this.fetchStaff();
     },
 
     async deleteStaff(id: string): Promise<MutationResult> {

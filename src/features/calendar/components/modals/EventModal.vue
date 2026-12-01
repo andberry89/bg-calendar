@@ -62,7 +62,8 @@
         </ul>
       </div>
 
-      <div class="event-options">
+      <p v-if="event.source === 'staff-birthday'">Annual birthday · Edit in Manage Staff.</p>
+      <div v-else class="event-options">
         <div v-if="isConfirmingDelete" class="delete-confirmation">
           <p class="delete-confirmation-text">Delete this event?</p>
 

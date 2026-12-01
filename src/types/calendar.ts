@@ -17,6 +17,7 @@ export type CalendarDateString = string;
 // Staff
 // -------------------------
 export interface Staff {
+  birthday?: string; // MM-DD
   id: string;
   firstName: string;
   lastName: string;
@@ -27,6 +28,7 @@ export interface Staff {
 export type StaffDocument = Omit<Staff, 'id'>;
 
 export interface NewStaffInput {
+  birthday?: string; // MM-DD
   firstName: string;
   lastName: string;
 }
@@ -69,6 +71,7 @@ export type HolidayClosure = '' | 'none' | 'half' | 'full';
 // Calendar events
 // -------------------------
 export interface CalendarEvent {
+  source?: 'staff-birthday';
   id: string;
   class: EventClass;
   closed: HolidayClosure;

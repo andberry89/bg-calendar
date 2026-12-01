@@ -1,9 +1,18 @@
-import { deleteDoc, doc, getDoc, setDoc } from 'firebase/firestore';
+import { deleteDoc, doc, getDoc, setDoc, updateDoc, deleteField } from 'firebase/firestore';
 import { getStaffCollection } from '@/services';
 import type { MutationResult, NewStaffInput, StaffDocument } from '@/types/calendar';
+import { isValidBirthday } from '@/features/calendar/utils/events/staffBirthdays';
+
+export async function saveStaffBirthday(id: string, birthday: string): Promise<void> {
+  if (birthday && !isValidBirthday(birthday)) throw new Error('Invalid birthday');
+  await updateDoc(doc(getStaffCollection(), id), { birthday: birthday || deleteField() });
+}
 
 export const addStaff = async (person: NewStaffInput): Promise<MutationResult> => {
   try {
+    if (person.birthday && !isValidBirthday(person.birthday)) {
+      return { success: false, message: 'Enter a valid birthday in MM-DD format.' };
+    }
     const firstName = person.firstName.trim();
     const lastName = person.lastName.trim();
     const firstInitial = firstName.charAt(0).toUpperCase();
@@ -27,6 +36,7 @@ export const addStaff = async (person: NewStaffInput): Promise<MutationResult> =
       firstName,
       lastName,
       initials,
+      ...(person.birthday ? { birthday: person.birthday } : {}),
       shortName
     };
 

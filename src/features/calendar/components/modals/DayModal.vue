@@ -106,7 +106,8 @@
             </ul>
           </div>
 
-          <div class="day-modal__details-actions">
+          <p v-if="selectedEvent.source === 'staff-birthday'">Annual birthday · Edit in Manage Staff.</p>
+          <div v-else class="day-modal__details-actions">
             <button class="day-modal__edit" type="button" @click="openEditModal">Edit Event</button>
 
             <button class="day-modal__delete" type="button" @click="deleteEvent(selectedEvent)">

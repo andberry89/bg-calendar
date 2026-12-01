@@ -4,7 +4,7 @@
       <button
         type="button"
         class="staff-button"
-        :class="{ active: showForm.add }"
+        :class="{ active: mode === 'add' }"
         @click="toggleEditStaffForm('add')"
       >
         Add Staff
@@ -12,14 +12,22 @@
       <button
         type="button"
         class="staff-button"
-        :class="{ active: showForm.remove }"
+        :class="{ active: mode === 'birthday' }"
+        @click="toggleEditStaffForm('birthday')"
+      >
+        Birthdays
+      </button>
+      <button
+        type="button"
+        class="staff-button"
+        :class="{ active: mode === 'remove' }"
         @click="toggleEditStaffForm('remove')"
       >
         Remove Staff
       </button>
     </div>
 
-    <div v-if="showForm.add" class="edit-staff__panel">
+    <div v-if="mode === 'add'" class="edit-staff__panel">
       <div class="add-staff-form">
         <input
           id="newFirstName"
@@ -36,6 +44,13 @@
           name="newLastName"
           placeholder="Last Name"
         />
+        <label
+          >Birthday (optional, MM-DD)
+          <input v-model.trim="newStaff.birthday" type="text" placeholder="07-04" maxlength="5" />
+        </label>
+        <span v-if="newStaff.birthday && !isValidBirthday(newStaff.birthday)"
+          >Enter a valid month and day, such as 07-04.</span
+        >
         <button
           type="button"
           class="staff-button staff-button--primary"
@@ -47,7 +62,47 @@
       </div>
     </div>
 
-    <div v-if="showForm.remove" class="edit-staff__panel">
+    <form
+      v-if="mode === 'birthday'"
+      class="edit-staff__panel add-staff-form"
+      @submit.prevent="saveBirthday"
+    >
+      <label
+        >Staff member
+        <select v-model="selectedId" :disabled="saving" @change="loadBirthday">
+          <option value="" disabled>Select a staff member</option>
+          <option v-for="person in staff" :key="person.id" :value="person.id">
+            {{ person.firstName }} {{ person.lastName }}
+          </option>
+        </select>
+      </label>
+      <template v-if="selectedId">
+        <label
+          >Birthday (MM-DD)
+          <input
+            v-model.trim="birthday"
+            :disabled="saving"
+            type="text"
+            placeholder="07-04"
+            maxlength="5"
+            @input="message = ''"
+          />
+        </label>
+        <span v-if="birthday && !isValidBirthday(birthday)"
+          >Enter a valid month and day, such as 07-04.</span
+        >
+        <span v-else>Leave blank to remove this birthday.</span>
+        <button
+          class="staff-button staff-button--primary"
+          :disabled="saving || (!!birthday && !isValidBirthday(birthday))"
+        >
+          {{ saving ? 'Saving…' : 'Save birthday' }}
+        </button>
+        <span role="status">{{ message }}</span>
+      </template>
+    </form>
+
+    <div v-if="mode === 'remove'" class="edit-staff__panel">
       <div class="remove-staff-form">
         <button
           v-for="person in staff"
@@ -68,7 +123,10 @@
 import { computed, nextTick, ref } from 'vue';
 import type { NewStaffInput, Staff, StaffUpdatePayload } from '@/types/calendar';
 
-defineProps<{
+import { useStaffStore } from '@/stores/staff';
+import { isValidBirthday } from '@/features/calendar/utils/events/staffBirthdays';
+
+const props = defineProps<{
   staff: Staff[];
 }>();
 
@@ -83,16 +141,37 @@ const newStaff = ref<NewStaffInput>({
   lastName: ''
 });
 
-const showForm = ref<{
-  add: boolean;
-  remove: boolean;
-}>({
-  add: false,
-  remove: false
-});
+type Panel = 'add' | 'remove' | 'birthday';
+const mode = ref<Panel | null>(null);
+const staffStore = useStaffStore();
+const selectedId = ref('');
+const birthday = ref('');
+const saving = ref(false);
+const message = ref('');
+
+function loadBirthday(): void {
+  birthday.value = props.staff.find((person) => person.id === selectedId.value)?.birthday ?? '';
+  message.value = '';
+}
+
+async function saveBirthday(): Promise<void> {
+  if (!selectedId.value || saving.value || (birthday.value && !isValidBirthday(birthday.value)))
+    return;
+  saving.value = true;
+  message.value = '';
+  try {
+    await staffStore.updateBirthday(selectedId.value, birthday.value);
+    message.value = 'Birthday saved.';
+  } catch {
+    message.value = 'Could not save the birthday. Please try again.';
+  } finally {
+    saving.value = false;
+  }
+}
 
 const canAddStaff = computed((): boolean => {
-  return newStaff.value.firstName.trim().length > 0 && newStaff.value.lastName.trim().length > 0;
+  const { firstName, lastName, birthday } = newStaff.value;
+  return !!firstName.trim() && !!lastName.trim() && (!birthday || isValidBirthday(birthday));
 });
 
 const pendingStaffLabel = computed((): string => {
@@ -116,37 +195,22 @@ function emitStaff(payload: 'add' | Staff): void {
       'add',
       {
         firstName: newStaff.value.firstName.trim(),
-        lastName: newStaff.value.lastName.trim()
+        lastName: newStaff.value.lastName.trim(),
+        birthday: newStaff.value.birthday
       }
     ]);
   } else {
     emit('update', ['remove', payload]);
   }
 
-  // Reset both modes after a staff action so the modal returns to its default state.
-  newStaff.value.firstName = '';
-  newStaff.value.lastName = '';
-  showForm.value.add = false;
-  showForm.value.remove = false;
+  newStaff.value = { firstName: '', lastName: '' };
+  mode.value = null;
 }
 
-function toggleEditStaffForm(form: 'add' | 'remove'): void {
-  if (form === 'add') {
-    // Only one panel stays open at a time so staff actions remain clear.
-    showForm.value.remove = false;
-    showForm.value.add = !showForm.value.add;
-
-    if (showForm.value.add) {
-      // Focus the first field when add mode opens so entry can start immediately.
-      nextTick(() => {
-        firstNameInput.value?.focus();
-      });
-    }
-  } else {
-    // Only one panel stays open at a time so staff actions remain clear.
-    showForm.value.add = false;
-    showForm.value.remove = !showForm.value.remove;
-  }
+function toggleEditStaffForm(panel: Panel): void {
+  mode.value = mode.value === panel ? null : panel;
+  if (mode.value === 'add') nextTick(() => firstNameInput.value?.focus());
+  if (mode.value === 'birthday') loadBirthday();
 }
 </script>
 
@@ -255,6 +319,7 @@ function toggleEditStaffForm(form: 'add' | 'remove'): void {
   display: grid;
   gap: 10px;
 
+  select,
   input {
     width: 100%;
     box-sizing: border-box;

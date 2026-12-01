@@ -51,6 +51,8 @@ import type {
   StaffUpdatePayload
 } from '@/types/calendar';
 
+import { getStaffBirthdays } from '@/features/calendar/utils/events/staffBirthdays';
+
 const currentDate = ref<CurrentDate>(getInitialCurrentDate());
 const filters = ref<EventFilters>({
   types: [],
@@ -70,9 +72,10 @@ const sortedEvents = computed<EventsByYear>(() => sortEvents(events.value));
 const appVersion = computed((): string => __APP_VERSION__);
 const prevMonthDays = computed(() => getPrevMonthDays(currentDate.value));
 const currentMonthDays = computed(() => getCurrentMonthDays(currentDate.value));
-const currentMonthEvents = computed((): CalendarEvent[] =>
-  getCurrentMonthEvents(sortedEvents.value, currentDate.value)
-);
+const currentMonthEvents = computed((): CalendarEvent[] => {
+  const manual = getCurrentMonthEvents(sortedEvents.value, currentDate.value);
+  return [...manual, ...getStaffBirthdays(staff.value, currentDate.value, manual)];
+});
 
 const filteredCurrentMonthEvents = computed((): CalendarEvent[] =>
   filterEvents(currentMonthEvents.value, filters.value)

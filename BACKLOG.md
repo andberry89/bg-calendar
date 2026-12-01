@@ -14,32 +14,11 @@
 
 ## Icebox (Future Ideas)
 
-- [ ] CAL-023 Automatic holiday and birthday event generation
+- [ ] CAL-023 Annual staff birthdays
   - type: feature
   - priority: P2
-  - scope: large
-  - notes:
-    - Introduce system-generated events for holidays and birthdays
-    - Holidays:
-      - Support fixed and variable-date holidays (e.g., July 4, Thanksgiving)
-    - Birthdays:
-      - Require adding optional `birthdate` field to Staff model
-      - Require updates to staff create/edit flows to manage birthdays
-    - Event generation:
-      - Generate events at runtime (do not persist in event state)
-      - Merge generated events with manual events before assignment
-      - Do not generate events inside components
-    - Data modeling:
-      - Add a `source` field (e.g., 'manual' | 'holiday' | 'birthday')
-      - Ensure compatibility with existing event types and rendering
-    - Constraints:
-      - Do not modify layout/lane behavior
-      - Do not introduce new modal patterns
-      - Maintain existing rendering pipeline
-    - Future considerations (not in scope):
-      - Toggle visibility of auto-generated events
-      - Override/edit generated events
-      - Advanced recurrence system
+  - notes: Generate birthdays from staff profiles beginning in 2027. Holidays and office closures are entered manually.
+  - details: [CAL-023](cal-023.md)
 
 ---
 

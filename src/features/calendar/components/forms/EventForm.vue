@@ -58,7 +58,7 @@
     </div>
 
     <ul v-if="showStaffField" class="event-form__staff-list">
-      <li v-for="person in staff" :key="person.id" class="event-form__staff-item">
+      <li v-for="person in eventStaff" :key="person.id" class="event-form__staff-item">
         <input
           :id="`staff-${person.id}`"
           v-model="localEvent.staff"
@@ -133,6 +133,17 @@ const localEvent = ref<DraftCalendarEventInput>({
   ...props.modelValue,
   staff: [...props.modelValue.staff]
 });
+
+// Events store staff identity only. Profile birthdays belong to the staff record.
+const eventStaff = computed(() =>
+  props.staff.map(({ id, firstName, lastName, initials, shortName }) => ({
+    id,
+    firstName,
+    lastName,
+    initials,
+    shortName
+  }))
+);
 
 const errors = ref<string[]>([]);
 const showErrors = ref(false);
