@@ -14,11 +14,7 @@
 
 ## Icebox (Future Ideas)
 
-- [ ] CAL-023 Annual staff birthdays
-  - type: feature
-  - priority: P2
-  - notes: Generate birthdays from staff profiles beginning in 2027. Holidays and office closures are entered manually.
-  - details: [CAL-023](cal-023.md)
+- [ ] (none)
 
 ---
 
@@ -64,6 +60,12 @@
 
 - [x] CAL-022 Indicate multi-staff membership on spanning calendar events
   - PR: feat(events): add multi-staff indicator to event pills
+
+- [x] CAL-023 Annual staff birthdays
+  - type: feature
+  - priority: P2
+  - notes: Generate birthdays from staff profiles beginning in 2027. Holidays and office closures are entered manually.
+  - details: [CAL-023](cal-023.md)
 
 - [x] CAL-024 Revisit event form field rules alignment
   - PR: refactor(events): align event form field visibility with event type config
