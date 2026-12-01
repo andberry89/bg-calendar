@@ -10,15 +10,12 @@ export type CalendarWeekCell = {
 export type CalendarWeekSegmentState = 'single' | 'start' | 'middle' | 'end';
 
 // Represents the portion of a multi-day event that appears within this week.
-// Flags indicate if the event continues before or after the visible range.
 export type CalendarWeekSpanningSegment = {
   event: AssignedCalendarEvent;
   laneIndex: number;
   startDayIndex: number;
   endDayIndex: number;
   state: CalendarWeekSegmentState;
-  isClippedLeft: boolean;
-  isClippedRight: boolean;
   isFullCloseStart: boolean;
 };
 

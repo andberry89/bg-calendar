@@ -48,7 +48,7 @@
               @keydown.enter.stop.prevent="openWeekSpanEventModal(segment, wIdx)"
               @keydown.space.stop.prevent="openWeekSpanEventModal(segment, wIdx)"
             >
-              <CalendarEvent :event="segment.event" />
+              <CalendarEvent :event="segment.event" :segment-shape="segment.state" />
             </div>
 
             <div
@@ -278,7 +278,6 @@ const {
   orderedWeekEvents,
   weekRegularEventPlacements,
   weekRegularEventLanePlan,
-  currentDate,
   viewportWidth,
   getEventKey
 });
@@ -458,17 +457,6 @@ function updateEvents(): void {
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.12) inset,
     0 1px 2px rgba(15, 23, 42, 0.1);
-  border-radius: 10px !important;
-}
-
-.calendar-week-span--clipped-left :deep(.event-pill) {
-  border-top-left-radius: 0 !important;
-  border-bottom-left-radius: 0 !important;
-}
-
-.calendar-week-span--clipped-right :deep(.event-pill) {
-  border-top-right-radius: 0 !important;
-  border-bottom-right-radius: 0 !important;
 }
 
 .calendar-week-span--full-close-start :deep(.event-pill) {
@@ -521,20 +509,6 @@ function updateEvents(): void {
     --calendar-span-row-height: 34px;
   }
 
-  .calendar-week-span :deep(.event-pill) {
-    border-radius: 8px !important;
-  }
-
-  .calendar-week-span--clipped-left :deep(.event-pill) {
-    border-top-left-radius: 0 !important;
-    border-bottom-left-radius: 0 !important;
-  }
-
-  .calendar-week-span--clipped-right :deep(.event-pill) {
-    border-top-right-radius: 0 !important;
-    border-bottom-right-radius: 0 !important;
-  }
-
   .calendar-week-span :deep(.event-pill__avatar) {
     width: 26px;
     height: 26px;
@@ -567,20 +541,6 @@ function updateEvents(): void {
 
   .calendar-week-span {
     padding-inline: 1px;
-  }
-
-  .calendar-week-span :deep(.event-pill) {
-    border-radius: 8px !important;
-  }
-
-  .calendar-week-span--clipped-left :deep(.event-pill) {
-    border-top-left-radius: 0 !important;
-    border-bottom-left-radius: 0 !important;
-  }
-
-  .calendar-week-span--clipped-right :deep(.event-pill) {
-    border-top-right-radius: 0 !important;
-    border-bottom-right-radius: 0 !important;
   }
 
   .calendar-week-span :deep(.event-pill__avatar) {

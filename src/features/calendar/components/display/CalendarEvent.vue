@@ -59,8 +59,11 @@ import {
   getEventDisplayContent
 } from '@/features/calendar/utils';
 import type { AssignedCalendarEvent, CalendarEvent, Staff } from '@/types/calendar';
-const { event } = defineProps<{
+import type { CalendarWeekSegmentState } from '@/types/calendar-layout';
+
+const { event, segmentShape } = defineProps<{
   event: CalendarEvent | AssignedCalendarEvent;
+  segmentShape?: CalendarWeekSegmentState;
 }>();
 
 const emit = defineEmits<{
@@ -72,7 +75,7 @@ function imgUrl(name: string): string {
 }
 
 type StaffMember = Staff;
-type EventPillShape = 'default' | 'single' | 'start' | 'middle' | 'end';
+type EventPillShape = 'default' | CalendarWeekSegmentState;
 
 const isHoliday = computed((): boolean => event.class === 'holiday');
 
@@ -95,7 +98,8 @@ const pillShape = computed((): EventPillShape => {
     return 'default';
   }
 
-  // Multi-day pills change shape so the span reads as one event across the week.
+  if (segmentShape) return segmentShape;
+
   const startsToday = display.startsToday === true;
   const endsToday = display.endsToday === true;
 
