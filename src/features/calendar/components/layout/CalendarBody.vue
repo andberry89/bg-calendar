@@ -387,8 +387,11 @@ function updateEvents(): void {
 }
 
 .calendar-week {
-  --calendar-span-top-offset: 44px;
-  --calendar-span-row-height: 38px;
+  --calendar-day-padding: 6px;
+  --calendar-date-height: 34px;
+  --calendar-header-gap: 4px;
+  --calendar-track-gap: 3px;
+  --calendar-lane-row-height: 38px;
   --calendar-span-side-inset: 1px;
 
   position: relative;
@@ -399,13 +402,15 @@ function updateEvents(): void {
 
 .calendar-week-spans {
   position: absolute;
-  top: var(--calendar-span-top-offset);
+  /* The day grid begins after its border, padding, date header, and header gap. */
+  top: calc(1px + var(--calendar-day-padding) + var(--calendar-date-height) + var(--calendar-header-gap));
   right: 0;
   bottom: 0;
   left: 0;
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  grid-auto-rows: var(--calendar-span-row-height);
+  grid-auto-rows: var(--calendar-lane-row-height);
+  row-gap: var(--calendar-track-gap);
   column-gap: 2px;
   pointer-events: none;
   z-index: 2;
@@ -505,8 +510,8 @@ function updateEvents(): void {
 
 @media (max-width: 900px) and (min-width: 641px) {
   .calendar-week {
-    --calendar-span-top-offset: 40px;
-    --calendar-span-row-height: 34px;
+    --calendar-date-height: 30px;
+    --calendar-lane-row-height: 34px;
   }
 
   .calendar-week-span :deep(.event-pill__avatar) {
@@ -528,8 +533,10 @@ function updateEvents(): void {
 
 @media (max-width: 640px) {
   .calendar-week {
-    --calendar-span-top-offset: 33px;
-    --calendar-span-row-height: 28px;
+    --calendar-day-padding: 4px;
+    --calendar-date-height: 26px;
+    --calendar-header-gap: 3px;
+    --calendar-lane-row-height: 28px;
     --calendar-span-side-inset: 1px;
 
     gap: 6px 2px;

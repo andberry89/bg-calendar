@@ -241,9 +241,9 @@ function closeDayModal(): void {
   position: relative;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
-  gap: 4px;
+  gap: var(--calendar-header-gap);
   height: 200px;
-  padding: 6px;
+  padding: var(--calendar-day-padding);
   font-size: 0.75rem;
   background: var(--calendar-surface);
   color: var(--calendar-text);
@@ -282,8 +282,8 @@ function closeDayModal(): void {
   justify-content: center;
   gap: 2px;
   width: 100%;
-  height: 34px;
-  min-height: 34px;
+  height: var(--calendar-date-height);
+  min-height: var(--calendar-date-height);
   margin-bottom: 0;
   padding: 0 0 6px;
   border-bottom: 1px solid var(--calendar-border-subtle);
@@ -432,10 +432,9 @@ function closeDayModal(): void {
 }
 
 .regular-event-lanes {
-  --calendar-lane-row-height: 38px;
   display: grid;
   align-content: start;
-  gap: 1px;
+  row-gap: var(--calendar-track-gap);
   width: 100%;
   min-width: 0;
   min-height: 0;
@@ -487,6 +486,11 @@ function closeDayModal(): void {
   height: 100%;
 }
 
+.regular-event :deep(.event-pill) {
+  height: 100%;
+  margin: 0;
+}
+
 .regular-event-placeholder {
   width: 100%;
   min-width: 0;
@@ -522,11 +526,6 @@ function closeDayModal(): void {
 }
 
 @media (max-width: 900px) and (min-width: 641px) {
-  .date-text {
-    height: 30px;
-    min-height: 30px;
-  }
-
   .date-text__row {
     gap: 5px;
   }
@@ -546,16 +545,11 @@ function closeDayModal(): void {
     font-size: 0.64rem;
   }
 
-  .regular-event-lanes {
-    --calendar-lane-row-height: 34px;
-  }
 }
 
 @media (max-width: 640px) {
   .container {
     height: 130px;
-    padding: 4px;
-    gap: 3px;
     overflow: hidden;
   }
 
@@ -565,8 +559,6 @@ function closeDayModal(): void {
   }
 
   .date-text {
-    height: 26px;
-    min-height: 26px;
     padding-bottom: 4px;
   }
 
@@ -618,10 +610,6 @@ function closeDayModal(): void {
 
   .full-close-message__detail {
     font-size: 0.52rem;
-  }
-
-  .regular-event-lanes {
-    --calendar-lane-row-height: 28px;
   }
 
   .more-events {
